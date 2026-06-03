@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>To-dos — Davi x Patricia (compartilhado)</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f7f7f8; color: #1a1a1a; margin: 0; padding: 24px; }
+.wrap { max-width: 1100px; margin: 0 auto; }
+h1 { font-size: 24px; margin: 0 0 2px; }
+.sub { color: #6b7280; font-size: 13px; margin-bottom: 16px; }
+.banner { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 10px; padding: 12px 14px; font-size: 13px; margin-bottom: 16px; }
+.banner code { background:#fff; padding:1px 5px; border-radius:4px; border:1px solid #fde0c0; }
+.status-line { font-size: 12px; color: #6b7280; margin-bottom: 14px; }
+.dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+.dot.on { background:#16a34a; } .dot.off { background:#9ca3af; } .dot.err { background:#dc2626; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+.toolbar .grow { flex: 1; }
+.filter-btn { border: 1px solid #d1d5db; background: #fff; color: #374151; border-radius: 999px; padding: 6px 14px; font-size: 13px; cursor: pointer; }
+.filter-btn.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+.btn { border: 1px solid #d1d5db; background: #fff; color: #374151; border-radius: 8px; padding: 6px 12px; font-size: 12.5px; cursor: pointer; }
+.btn-primary { background: #16a34a; color: #fff; border-color: #16a34a; font-weight: 600; }
+.summary { font-size: 13px; color: #374151; margin-bottom: 16px; background:#fff; border:1px solid #e5e7eb; border-radius:10px; padding:10px 14px; }
+.summary b { color: #111; }
+.summary .chip { display:inline-block; margin-left:8px; padding:2px 8px; border-radius:999px; font-size:11.5px; font-weight:600; }
+.addbar { display: none; gap: 8px; flex-wrap: wrap; align-items: center; background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:12px 14px; margin-bottom:16px; }
+.addbar.open { display: flex; }
+.addbar input[type=text] { flex: 1 1 320px; border:1px solid #d1d5db; border-radius:8px; padding:8px 10px; font-size:14px; font-family:inherit; }
+.addbar select { border:1px solid #d1d5db; border-radius:8px; padding:8px; font-size:12.5px; font-family:inherit; font-weight:600; }
+.table { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden; }
+.grid { display: grid; grid-template-columns: 26px 1fr 112px 124px 118px 104px 34px; gap: 12px; align-items: start; }
+.col-head { padding: 10px 18px; background: #f3f4f6; border-bottom: 1px solid #e5e7eb; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: #6b7280; align-items: center; }
+.task { padding: 12px 18px; border-top: 1px solid #f0f0f1; }
+.task:first-of-type { border-top: none; }
+.task:hover { background: #fafafa; }
+.task.done .txt { text-decoration: line-through; color: #9ca3af; }
+.task.is-hidden { opacity: .5; background: #fbfbfb; }
+.cb { margin-top: 2px; width: 18px; height: 18px; cursor: pointer; accent-color: #16a34a; }
+.txt { font-size: 14px; line-height: 1.45; min-width: 0; }
+.note { display: block; width: 100%; margin-top: 6px; border: 1px solid transparent; background: transparent; font-size: 12.5px; color: #6b7280; padding: 3px 6px; border-radius: 6px; font-family: inherit; resize: none; }
+.note:hover { border-color: #e5e7eb; }
+.note:focus { outline: none; border-color: #93c5fd; background: #fff; color: #374151; }
+select.dd { border: 1px solid #d1d5db; border-radius: 8px; padding: 5px 8px; font-size: 11.5px; font-weight: 600; cursor: pointer; font-family: inherit; width: 100%; -webkit-appearance: menulist; }
+select.s-todo { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+select.s-doing { background: #dbeafe; color: #1e40af; border-color: #bfdbfe; }
+select.s-done { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+select.p-alta { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+select.p-media { background: #fef9c3; color: #854d0e; border-color: #fde68a; }
+select.p-baixa { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+select.p-none { background: #fff; color: #9ca3af; }
+select.r-davi { background: #e0edff; color: #1f4fa8; border-color: #bcd4ff; }
+select.r-patricia { background: #f6e2f3; color: #8a2f7a; border-color: #ecc4e6; }
+select.r-priscila { background: #def7ec; color: #1f7a52; border-color: #b9ead2; }
+select.r-ana { background: #fdecd9; color: #9a5b18; border-color: #f6d4a8; }
+input.dt { border: 1px solid #d1d5db; border-radius: 8px; padding: 4px 6px; font-size: 11.5px; font-family: inherit; width: 100%; color: #374151; background: #fff; }
+.act { border: none; background: transparent; cursor: pointer; font-size: 16px; line-height: 1; color: #9ca3af; padding: 4px; border-radius: 6px; }
+.act:hover { background: #f3f4f6; color: #374151; }
+.task.hidden { display: none; }
+.foot { text-align: center; color: #9ca3af; font-size: 11px; margin-top: 10px; }
+.tag-new { font-size: 10px; background:#dcfce7; color:#166534; border-radius:4px; padding:1px 5px; margin-left:6px; vertical-align:middle; }
+.controls { display: contents; }
+@media (max-width: 700px) {
+  .col-head { display: none; }
+  .grid { grid-template-columns: 26px 1fr 32px; }
+  .task .controls { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; }
+  select.dd, input.dt { width: auto; flex: 1 1 110px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Lista de To-dos</h1>
+  <div class="sub">Reunião Davi × Patricia — versão compartilhada (sincronizada)</div>
+
+  <div class="banner" id="banner" style="display:none"></div>
+  <div class="status-line" id="statusLine"></div>
+
+  <div class="summary" id="summary"></div>
+
+  <div class="toolbar">
+    <button class="filter-btn active" data-f="all">Todas</button>
+    <button class="filter-btn" data-f="todo">A fazer</button>
+    <button class="filter-btn" data-f="doing">Em andamento</button>
+    <button class="filter-btn" data-f="done">Concluídas</button>
+    <span class="grow"></span>
+    <button class="btn btn-primary" id="addToggle">+ Adicionar tarefa</button>
+    <button class="btn" id="toggleHidden"></button>
+  </div>
+
+  <div class="addbar" id="addbar">
+    <input type="text" id="newText" placeholder="Descreva a nova tarefa…" autocomplete="off">
+    <select id="newOwner">
+      <option value="davi">Davi</option><option value="patricia">Patricia</option>
+      <option value="priscila">Priscila</option><option value="ana">Ana</option>
+    </select>
+    <button class="btn btn-primary" id="addConfirm">Adicionar</button>
+    <button class="btn" id="addCancel">Cancelar</button>
+  </div>
+
+  <div class="table">
+    <div class="grid col-head">
+      <span></span><span>Tarefa</span><span>Responsável</span><span>Status</span><span>Prioridade</span><span>Criada em</span><span></span>
+    </div>
+    <div id="list"></div>
+  </div>
+  <div class="foot">Todos com o link editam a mesma lista. Atualiza automaticamente a cada poucos segundos.</div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIGURAÇÃO Supabase — projeto "To Dos Checklist"
+   ============================================================ */
+const SUPABASE_URL = "https://djebpcrprpjrmbrlxilh.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_R-OHYNaV1k-F9FORWOzFRg_DGg9YPy3";
+/* ============================================================ */
+
+const BASE_DATE = "2026-06-02";
+const TASKS = [
+  ["Falar com o Augusto sobre o FAC (upload feito, gerou ~200 perguntas novas — total 693)", "davi"],
+  ["Navegar no site para dar feedback", "davi"],
+  ["Fazer as fotos conceituais do site (testar no Cloud Design / apps antes de contratar agência)", "davi"],
+  ["Cobrar o prazo de entrega / lead time do fornecedor (Mercer / sourcing)", "davi"],
+  ["Resolver a questão do frete (Correios / Express)", "davi"],
+  ["Resolver a questão do pagamento", "davi"],
+  ["Subir a pasta de acessos/senhas no Google Drive", "davi"],
+  ["Mandar para a Patricia o acesso da assinatura do Cloud Design", "davi"],
+  ["Cancelar o Dropbox (avisar antes, pois há arquivos lá)", "davi"],
+  ["Migrar os arquivos do Dropbox para o Google Drive", "davi"],
+  ["Responder as perguntas do Mário (BTG) sobre a abertura da conta PJ", "davi"],
+  ["Confirmar se a conta PJ foi aberta e avisar a Patricia", "davi"],
+  ["Falar com o Bilal para retomar os desenhos", "davi"],
+  ["Atualizar a lista de tarefas / cronograma no Drive", "davi"],
+  ["Criar o e-mail atendimento@simboliq.com.br", "davi"],
+  ["Migrar os e-mails de Patricia, Ana e Priscila para o Gmail", "davi"],
+  ["Pesquisar Google Drive vs Dropbox (definir qual usar)", "davi"],
+  ["Finalizar a parte de papelaria", "patricia"],
+  ["Cadastrar os produtos e gerar os textos (com a Ana Paula)", "patricia"],
+  ["Definir a estrutura/lógica de navegação do site (categorias, o que linka com o quê)", "patricia"],
+  ["Juntar referências de fotos para mandar para a B-Sky", "patricia"],
+  ["Testar geração de imagens com IA usando o acesso do Cloud (e ChatGPT)", "patricia"],
+  ["Definir caixa/embalagem padrão para envio pelos Correios", "patricia"],
+  ["Marcar reunião com todos para alinhar prazos (tentar para o fim de semana)", "patricia"],
+  ["Mandar o arquivo FAC para o Augusto (caso o Davi prefira que ela faça)", "patricia"],
+];
+
+const STATES = ["todo", "doing", "done"];
+const SLABELS = { todo: "A fazer", doing: "Em andamento", done: "Concluída" };
+const PRIOS = ["none", "alta", "media", "baixa"];
+const PLABELS = { none: "Prioridade —", alta: "Alta", media: "Média", baixa: "Baixa" };
+const OWNERS = ["davi", "patricia", "priscila", "ana"];
+const OLABELS = { davi: "Davi", patricia: "Patricia", priscila: "Priscila", ana: "Ana" };
+const OCHIP = { davi: "r-davi", patricia: "r-patricia", priscila: "r-priscila", ana: "r-ana" };
+
+const CONFIGURED = !SUPABASE_URL.includes("COLE_AQUI") && !SUPABASE_ANON_KEY.includes("COLE_AQUI");
+const REST = SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/todos";
+const HEADERS = { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY, "Content-Type": "application/json" };
+
+let rows = [];
+let filter = "all";
+let showHidden = false;
+let lastHash = "";
+
+function fmtDate(iso) {
+  if (!iso) return "";
+  const p = String(iso).slice(0,10).split("-");
+  return p.length === 3 ? `${p[2]}/${p[1]}/${p[0].slice(2)}` : iso;
+}
+function setStatus(state, msg) { document.getElementById("statusLine").innerHTML = `<span class="dot ${state}"></span>${msg}`; }
+function baseRows() {
+  return TASKS.map((t, i) => ({ id: String(i), task: t[0], owner: t[1], status: "todo", prio: "none", note: "", hidden: false, created: BASE_DATE, sort_order: i }));
+}
+
+const LKEY = "todos_compartilhado_local";
+async function apiGetAll() {
+  const r = await fetch(REST + "?select=*&order=sort_order.asc", { headers: HEADERS });
+  if (!r.ok) throw new Error("GET " + r.status);
+  return await r.json();
+}
+async function apiUpsert(row) {
+  const r = await fetch(REST + "?on_conflict=id", {
+    method: "POST",
+    headers: Object.assign({}, HEADERS, { "Prefer": "resolution=merge-duplicates,return=minimal" }),
+    body: JSON.stringify(row)
+  });
+  if (!r.ok) throw new Error("UPSERT " + r.status);
+}
+async function seedIfEmpty() {
+  if (rows.length === 0) {
+    const seed = baseRows();
+    const r = await fetch(REST, { method: "POST", headers: Object.assign({}, HEADERS, { "Prefer": "return=minimal" }), body: JSON.stringify(seed) });
+    if (r.ok) rows = seed;
+  }
+}
+function saveLocal() { localStorage.setItem(LKEY, JSON.stringify(rows)); }
+
+async function loadAll() {
+  if (CONFIGURED) {
+    try {
+      rows = await apiGetAll();
+      await seedIfEmpty();
+      setStatus("on", "Conectado e sincronizando • " + new Date().toLocaleTimeString());
+    } catch (e) {
+      setStatus("err", "Erro ao conectar ao Supabase (" + e.message + "). Verifique se rodou o SQL da tabela e a política de acesso.");
+    }
+  } else {
+    rows = JSON.parse(localStorage.getItem(LKEY) || "null") || baseRows();
+    setStatus("off", "Modo local (não configurado).");
+  }
+}
+async function persist(row) {
+  if (CONFIGURED) { try { await apiUpsert(row); setStatus("on", "Salvo • " + new Date().toLocaleTimeString()); } catch (e) { setStatus("err", "Falha ao salvar: " + e.message); } }
+  else saveLocal();
+}
+
+function render() {
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+  let done = 0, hiddenCount = 0;
+  const perOwner = {}; OWNERS.forEach(o => perOwner[o] = { total: 0, done: 0 });
+
+  rows.forEach(r => {
+    if (r.hidden) hiddenCount++;
+    if (r.hidden && !showHidden) return;
+    if (!r.hidden) { if (r.status === "done") done++; if (perOwner[r.owner]) { perOwner[r.owner].total++; if (r.status === "done") perOwner[r.owner].done++; } }
+
+    const matchFilter = filter === "all" || filter === r.status;
+    const showRow = showHidden ? true : matchFilter;
+    const el = document.createElement("div");
+    el.className = "grid task" + (r.status === "done" ? " done" : "") + (r.hidden ? " is-hidden" : "") + (showRow ? "" : " hidden");
+
+    const ownerOpts = OWNERS.map(o => `<option value="${o}" ${o===r.owner?"selected":""}>${OLABELS[o]}</option>`).join("");
+    const statusOpts = STATES.map(s => `<option value="${s}" ${s===r.status?"selected":""}>${SLABELS[s]}</option>`).join("");
+    const prioOpts = PRIOS.map(p => `<option value="${p}" ${p===(r.prio||'none')?"selected":""}>${PLABELS[p]}</option>`).join("");
+    const isCustom = r.id.startsWith("c");
+    const newTag = isCustom ? '<span class="tag-new">nova</span>' : "";
+    const actBtn = r.hidden ? `<button class="act" title="Restaurar">↩</button>` : `<button class="act" title="Ocultar">✕</button>`;
+
+    el.innerHTML = `
+      <input type="checkbox" class="cb" ${r.status === "done" ? "checked" : ""}>
+      <div>
+        <div class="txt">${r.task}${newTag}</div>
+        <textarea class="note" rows="1" placeholder="+ observação">${r.note || ""}</textarea>
+      </div>
+      <div class="controls">
+        <select class="dd dd-owner r-${r.owner}">${ownerOpts}</select>
+        <select class="dd dd-status s-${r.status}">${statusOpts}</select>
+        <select class="dd dd-prio p-${r.prio||'none'}">${prioOpts}</select>
+        <input type="date" class="dt dd-date" value="${(r.created||'').slice(0,10)}">
+      </div>
+      ${actBtn}`;
+
+    const upd = patch => { Object.assign(r, patch); persist(r); render(); };
+    el.querySelector(".cb").addEventListener("change", e => upd({ status: e.target.checked ? "done" : "todo" }));
+    el.querySelector(".dd-owner").addEventListener("change", e => upd({ owner: e.target.value }));
+    el.querySelector(".dd-status").addEventListener("change", e => upd({ status: e.target.value }));
+    el.querySelector(".dd-prio").addEventListener("change", e => upd({ prio: e.target.value }));
+    el.querySelector(".dd-date").addEventListener("change", e => { Object.assign(r, { created: e.target.value }); persist(r); });
+    el.querySelector(".act").addEventListener("click", () => upd({ hidden: !r.hidden }));
+    const ta = el.querySelector(".note");
+    ta.addEventListener("input", e => { e.target.style.height = "auto"; e.target.style.height = e.target.scrollHeight + "px"; r.note = e.target.value; });
+    ta.addEventListener("blur", () => persist(r));
+    setTimeout(() => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; }, 0);
+    list.appendChild(el);
+  });
+
+  const totalVisible = rows.filter(r => !r.hidden).length;
+  const pct = totalVisible ? Math.round(done / totalVisible * 100) : 0;
+  const chips = OWNERS.filter(o => perOwner[o].total > 0).map(o => `<span class="chip ${OCHIP[o]}">${OLABELS[o]}: ${perOwner[o].done}/${perOwner[o].total}</span>`).join("");
+  document.getElementById("summary").innerHTML = `Progresso geral: <b>${done} de ${totalVisible}</b> (${pct}%). ${chips}`;
+
+  const th = document.getElementById("toggleHidden");
+  th.textContent = (showHidden ? "Esconder ocultas" : "Mostrar ocultas") + (hiddenCount ? ` (${hiddenCount})` : "");
+  th.style.display = (hiddenCount || showHidden) ? "" : "none";
+  lastHash = JSON.stringify(rows);
+}
+
+document.querySelectorAll(".filter-btn").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".filter-btn").forEach(x => x.classList.remove("active"));
+  b.classList.add("active"); filter = b.dataset.f; render();
+}));
+document.getElementById("toggleHidden").addEventListener("click", () => { showHidden = !showHidden; render(); });
+
+const addbar = document.getElementById("addbar");
+const newText = document.getElementById("newText");
+document.getElementById("addToggle").addEventListener("click", () => { addbar.classList.toggle("open"); if (addbar.classList.contains("open")) newText.focus(); });
+document.getElementById("addCancel").addEventListener("click", () => { addbar.classList.remove("open"); newText.value = ""; });
+async function addTask() {
+  const txt = newText.value.trim(); if (!txt) { newText.focus(); return; }
+  const owner = document.getElementById("newOwner").value;
+  const maxOrder = rows.reduce((m, r) => Math.max(m, r.sort_order || 0), 0);
+  const row = { id: "c" + Date.now(), task: txt, owner, status: "todo", prio: "none", note: "", hidden: false, created: new Date().toISOString().slice(0, 10), sort_order: maxOrder + 1 };
+  rows.push(row); newText.value = ""; addbar.classList.remove("open");
+  await persist(row); render();
+}
+document.getElementById("addConfirm").addEventListener("click", addTask);
+newText.addEventListener("keydown", e => { if (e.key === "Enter") addTask(); });
+
+async function poll() {
+  if (!CONFIGURED) return;
+  if (document.activeElement && document.activeElement.tagName === "TEXTAREA") return;
+  try {
+    const fresh = await apiGetAll();
+    if (JSON.stringify(fresh) !== lastHash) { rows = fresh; render(); }
+    setStatus("on", "Sincronizado • " + new Date().toLocaleTimeString());
+  } catch (e) {}
+}
+
+(async () => { await loadAll(); render(); setInterval(poll, 4000); })();
+</script>
+</body>
+</html>
